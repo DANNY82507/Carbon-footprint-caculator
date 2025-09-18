@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ICT Carbon Footprint Calculator</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to bottom right, #c1f0f6, #f6e8c1);
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .calculator {
+      background: #ffffffcc;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    h1 {
+      color: #2c3e50;
+      text-shadow: 1px 1px 2px #aaa;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+      color: #34495e;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 25px;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(45deg, #76c7c0, #f5b041);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .result {
+      margin-top: 25px;
+      font-weight: bold;
+      font-size: 18px;
+      color: #27ae60;
+    }
+
+    /* Decorative circles */
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.2;
+    }
+    .circle1 { width: 100px; height: 100px; background: #f39c12; top: 50px; left: 20px; }
+    .circle2 { width: 80px; height: 80px; background: #2980b9; top: 200px; right: 40px; }
+    .circle3 { width: 60px; height: 60px; background: #8e44ad; top: 400px; left: 150px; }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="circle circle1"></div>
+    <div class="circle circle2"></div>
+    <div class="circle circle3"></div>
+
+    <h1>🌱 ICT Carbon Footprint Calculator</h1>
+
+    <label>Select Device Type:
+      <select id="device">
+        <option value="laptop">Laptop</option>
+        <option value="desktop">Desktop</option>
+        <option value="tablet">Tablet</option>
+        <option value="mobile">Mobile</option>
+        <option value="custom">Custom (enter kWh manually)</option>
+      </select>
+    </label>
+
+    <label>Hours of Device Use per Day:
+      <input type="number" id="hours" placeholder="e.g., 5">
+    </label>
+
+    <label>Energy Consumption (kWh per hour):
+      <input type="number" id="energy" placeholder="e.g., 0.1">
+    </label>
+
+    <label>Data Usage per Day (GB):
+      <input type="number" id="data" placeholder="e.g., 2">
+    </label>
+
+    <button id="calculateBtn">Calculate 💡</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    // Energy consumption per device type
+    const deviceEnergy = {
+      laptop: 0.05,
+      desktop: 0.2,
+      tablet: 0.03,
+      mobile: 0.006
+    };
+
+    const deviceSelect = document.getElementById('device');
+    const energyInput = document.getElementById('energy');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resultDiv = document.getElementById('result');
+
+    // Update energy field based on selected device
+    deviceSelect.addEventListener('change', () => {
+      const device = deviceSelect.value;
+      if(device === 'custom') {
+        energyInput.value = '';
+        energyInput.disabled = false;
+      } else {
+        energyInput.value = deviceEnergy[device];
+        energyInput.disabled = true;
+      }
+    });
+
+    // Calculation function
+    calculateBtn.addEventListener('click', () => {
+      const hours = parseFloat(document.getElementById('hours').value);
+      const energy = parseFloat(energyInput.value);
+      const data = parseFloat(document.getElementById('data').value);
+
+      if (isNaN(hours) || isNaN(energy) || isNaN(data)) {
+        resultDiv.innerText = "⚠️ Please enter valid numbers!";
+        return;
+      }
+
+      const co2FromEnergy = hours * energy * 0.233;
+      const co2FromData = data * 0.05;
+      const totalCO2 = co2FromEnergy + co2FromData;
+
+      resultDiv.innerText = `🌍 Your estimated daily ICT carbon footprint is ${totalCO2.toFixed(2)} kg CO2.`;
+    });
+
+    // Initialize default device
+    deviceSelect.dispatchEvent(new Event('change'));
+  </script>
+</body>
+</html>
+
